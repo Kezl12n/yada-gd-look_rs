@@ -384,6 +384,7 @@ fn main() -> anyhow::Result<()> {
     }
 
     // Open files
+    #[allow(unsafe_code)]
     let da_mmap = unsafe { Mmap::map(&File::open(&da_path).unwrap()).unwrap() };
     let da = DoubleArray::new(da_mmap).expect("Invalid dict.da");
 
