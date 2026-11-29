@@ -15,7 +15,7 @@ pub fn parse_idx(path: &Path, words: &mut Vec<String>, debug: bool) {
         }
 
         if debug {
-            eprintln!("Loaded (.idx): {:?}", path.file_name().unwrap_or_default());
+            eprintln!("Loaded (.idx): {}", path.file_name().unwrap_or_default().display());
         }
     }
 }

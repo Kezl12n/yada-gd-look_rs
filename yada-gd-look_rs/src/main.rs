@@ -2,6 +2,7 @@ use memmap2::Mmap;
 use pinyin::Pinyin;
 use std::fs::{self, File};
 use std::path::{Path, PathBuf};
+use std::fmt::Write as _;
 use yada::DoubleArray;
 use yada::builder::DoubleArrayBuilder;
 use zhconv::{Variant, zhconv};
@@ -50,8 +51,7 @@ fn needs_rebuild(
     dict_files.into_iter().any(|file| {
         fs::metadata(file)
             .and_then(|m| m.modified())
-            .map(|mtime| mtime > oldest_cache)
-            .unwrap_or(true)
+            .map_or(true, |mtime| mtime > oldest_cache)
     })
 }
 
@@ -108,7 +108,7 @@ fn format_token(
         .replace('"', "&quot;");
 
     if !show_pinyin || !word.chars().any(is_cjk) {
-        return format!("<a href=\"gdlookup:{0}\">{1}</a>", escaped, escaped);
+        return format!("<a href=\"gdlookup:{escaped}\">{escaped}</a>");
     }
 
     // pinyin variables (reading)
@@ -129,7 +129,7 @@ fn has_tone_marks(pinyin: &str) -> bool {
     pinyin.chars().any(|c| TONE_CHARS.contains(c))
 }
 
-// Main
+#[allow(clippy::too_many_lines)]
 fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
 
@@ -159,12 +159,12 @@ fn main() -> anyhow::Result<()> {
     // multi profile (dict.da & pinyin.bin)
     let (da_path, py_path, profile_dir) = if cli.dict.profile == "default" {
         // for specific pinyin.bin files
-        let py_file = match cli.format.pinyin_std {
+        let py_file = match cli.format.pinyin.pinyin_std {
             PinyinStd::Cn => "pinyin.bin",
             PinyinStd::Tw => "pinyin_tw.bin",
         };
 
-        let sub_dir = match cli.format.pinyin_std {
+        let sub_dir = match cli.format.pinyin.pinyin_std {
             PinyinStd::Cn => dicts_dir.join("cn"),
             PinyinStd::Tw => dicts_dir.join("tw"),
         };
@@ -214,7 +214,7 @@ fn main() -> anyhow::Result<()> {
     };
 
     // all dicts
-    let std_dir = match cli.format.pinyin_std {
+    let std_dir = match cli.format.pinyin.pinyin_std {
         PinyinStd::Cn => &cn_dir,
         PinyinStd::Tw => &tw_dir,
     };
@@ -222,7 +222,7 @@ fn main() -> anyhow::Result<()> {
     // collect all dicts/ dictionaries and the CN, TW subfolders
     let all_files = if cli.dict.profile == "default" {
         (
-            collect_files(&[&dicts_dir, &std_dir]),
+            collect_files(&[&dicts_dir, std_dir]),
             collect_files(&[&dicts_dir, &profile_dir]),
         )
     } else {
@@ -257,8 +257,7 @@ fn main() -> anyhow::Result<()> {
             fs::create_dir_all(target).ok();
 
             panic!(
-                "No dictionaries found! Put .txt, .u8, .tsv, .idx or .dict.yaml files in {:?}",
-                target
+                "No dictionaries found! Put .txt, .u8, .tsv, .idx or .dict.yaml files in {}", target.display()
             );
         }
 
@@ -295,10 +294,10 @@ fn main() -> anyhow::Result<()> {
                 }
 
                 if !parsers::cedict::parse_cedict(
-                    &line,
+                    line,
                     &mut words,
                     cli.dict.use_reading_map.then_some(&mut reading_map),
-                    cli.format.pinyin_std,
+                    cli.format.pinyin.pinyin_std,
                     cli.debug,
                 ) {
                     // Rime .dict.yaml, TSV, or plain wordlist (word\tpinyin\tfreq) (index 0)
@@ -309,8 +308,8 @@ fn main() -> anyhow::Result<()> {
                         words.push(key.clone());
 
                         // grab from index 1 (extract dict's pinyin)
-                        if let Some(py) = cols.next().map(str::trim).filter(|s| !s.is_empty()) {
-                            if has_tone_marks(py) {
+                        if let Some(py) = cols.next().map(str::trim).filter(|s| !s.is_empty())
+                            && has_tone_marks(py) {
                                 // filter by tone marks
                                 if cli.dict.use_reading_map {
                                     let entry = reading_map.entry(key).or_default();
@@ -322,21 +321,20 @@ fn main() -> anyhow::Result<()> {
                                     }
                                 }
                             }
-                        }
                     }
                 }
 
                 for v in reading_map.values_mut() {
                     if v.contains(" · ") {
                         let mut parts: Vec<&str> = v.split(" · ").collect();
-                        parts.sort_by_key(|p| p.chars().next().is_some_and(|c| c.is_uppercase()));
+                        parts.sort_by_key(|p| p.chars().next().is_some_and(char::is_uppercase));
                         *v = parts.join(" · ");
                     }
                 }
             }
 
             if cli.debug {
-                eprintln!("Loaded: {:?}", path.file_name().unwrap_or_default());
+                eprintln!("Loaded: {}", path.file_name().unwrap_or_default().display());
                 eprintln!("DEBUG: reading_map loaded {} entries", reading_map.len());
                 eprintln!("DEBUG: sample '中国' -> {:?}", reading_map.get("中国"));
             }
@@ -350,7 +348,7 @@ fn main() -> anyhow::Result<()> {
         let keyset: Vec<(&[u8], u32)> = words.iter().map(|w| (w.as_bytes(), 0)).collect();
 
         if keyset.is_empty() {
-            anyhow::bail!("No dictionary entries found in {:?}", all_files);
+            anyhow::bail!("No dictionary entries found in {all_files:?}");
         }
 
         let da_bytes = DoubleArrayBuilder::build(&keyset).expect("Failed to build DAT");
@@ -363,8 +361,11 @@ fn main() -> anyhow::Result<()> {
 
         let py_data: String = reading_map
             .iter()
-            .map(|(k, v)| format!("{k}\t{v}\n"))
-            .collect();
+            .fold(String::new(), |mut output, (k, v)| {
+	       let _ = writeln!(output, "{k}\t{v}"); 
+	       output
+	    });
+            
 
 	if cli.dict.use_reading_map {
            let py_tmp = py_path.with_extension("bin.tmp");
@@ -427,7 +428,7 @@ fn main() -> anyhow::Result<()> {
         let remains_low = &low_sentence[pos..];
 
         // longest match with check
-        let valid_match = if cli.format.mono {
+        let valid_match = if cli.format.segment.mono {
             None
         } else {
             da.common_prefix_search(remains_low.as_bytes())
@@ -442,7 +443,7 @@ fn main() -> anyhow::Result<()> {
                         !remains
                             .as_bytes()
                             .get(byte_len)
-                            .is_some_and(|b| b.is_ascii_alphanumeric())
+                            .is_some_and(u8::is_ascii_alphanumeric)
                     } else {
                         true
                     }
@@ -455,19 +456,19 @@ fn main() -> anyhow::Result<()> {
             let full_word = &remains[..byte_len];
 
             // sent wrapper
-            sentence_html.push_str(&format_token(full_word, cli.format.pinyin, &reading_map));
-            if !cli.format.no_space {
+            sentence_html.push_str(&format_token(full_word, cli.format.pinyin.pinyin, &reading_map));
+            if !cli.format.layout.no_space {
                 sentence_html.push(' ');
             }
 
-            let is_cjk_compound = cli.format.cjk_compound
+            let is_cjk_compound = cli.format.segment.cjk_compound
                 && full_word.chars().count() > 1
                 && full_word
                     .chars()
                     .all(|c| ('\u{4E00}'..='\u{9FFF}').contains(&c));
 
             // split in subwords
-            if cli.format.subwords && is_cjk_compound {
+            if cli.format.segment.subwords && is_cjk_compound {
                 let full_word_low = &remains_low[..byte_len];
 
                 // for ordering and deduplicating subwords
@@ -476,12 +477,12 @@ fn main() -> anyhow::Result<()> {
                 if seen_boxes.insert(full_word) {
                     // sub wrapper
                     subwords_html.push_str("<div class=\"token-box\">");
-                    subwords_html.push_str(&format_token(full_word, cli.format.pinyin, &reading_map));
+                    subwords_html.push_str(&format_token(full_word, cli.format.pinyin.pinyin, &reading_map));
 
                     // Step through every character starting position inside the compound
                     for (sub_offset, _) in full_word.char_indices() {
                         for (_, sub_len) in
-                            da.common_prefix_search(full_word_low[sub_offset..].as_bytes())
+                            da.common_prefix_search(&full_word_low.as_bytes()[sub_offset..])
                         {
                             // Skip the full compound itself so it isn't printed twice
                             if sub_len < byte_len {
@@ -498,7 +499,7 @@ fn main() -> anyhow::Result<()> {
 
                     // Render all sorted subwords at once
                     for sub in subs {
-                        subwords_html.push_str(&format_token(sub, cli.format.pinyin, &reading_map));
+                        subwords_html.push_str(&format_token(sub, cli.format.pinyin.pinyin, &reading_map));
                     }
 
                     subwords_html.push_str("</div>");
@@ -511,30 +512,28 @@ fn main() -> anyhow::Result<()> {
             pos += byte_len;
         } else {
             let (step, html) =
-                char_handler::handle_unmatched(remains, cli.format.pinyin, &reading_map, cli.debug);
+                char_handler::handle_unmatched(remains, cli.format.pinyin.pinyin, &reading_map, cli.debug);
             sentence_html.push_str(&html);
             pos += step; // jump forward by latin characters (3 or 4 bytes)
         }
     }
 
-    let wrapper_class = if cli.format.no_space {
+    let wrapper_class = if cli.format.layout.no_space {
         "gd-bal no-space"
     } else {
         "gd-bal"
     };
 
-    let checked_attr = if cli.format.vertical { "checked" } else { "" };
+    let checked_attr = if cli.format.layout.vertical { "checked" } else { "" };
 
     // Print final HTML for GoldenDict-ng!
-    if !subwords_html.is_empty() {
+    if subwords_html.is_empty() {
         println!(
-            r#"<style>{}</style><div class="{}"><label class="v-btn"><input type="checkbox" class="v-toggle" {} hidden>直/横</label><div class="sentence">{}</div><div class="subwords">{}</div></div>"#,
-            CSS, wrapper_class, checked_attr, sentence_html, subwords_html
+            r#"<style>{CSS}</style><div class="{wrapper_class}"><label class="v-btn"><input type="checkbox" class="v-toggle" {checked_attr} hidden>直/横</label><div class="sentence">{sentence_html}</div></div>"#
         );
     } else {
         println!(
-            r#"<style>{}</style><div class="{}"><label class="v-btn"><input type="checkbox" class="v-toggle" {} hidden>直/横</label><div class="sentence">{}</div></div>"#,
-            CSS, wrapper_class, checked_attr, sentence_html
+            r#"<style>{CSS}</style><div class="{wrapper_class}"><label class="v-btn"><input type="checkbox" class="v-toggle" {checked_attr} hidden>直/横</label><div class="sentence">{sentence_html}</div><div class="subwords">{subwords_html}</div></div>"#
         );
     }
 

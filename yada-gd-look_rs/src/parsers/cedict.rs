@@ -26,8 +26,8 @@ pub fn parse_cedict(
         words.push(simp_norm.clone());
 
         // Extract `[pinyin]` and convert numbers to tone marks
-        if let Some((_, rest)) = line.split_once('[') {
-            if let Some((raw_pinyin, after)) = rest.split_once(']') {
+        if let Some((_, rest)) = line.split_once('[')
+            && let Some((raw_pinyin, after)) = rest.split_once(']') {
                 let mut combined = pinyin_to_toned(raw_pinyin);
 
                 // Scan `/.../` definitions for `Taiwan pr. [...]`, `also pr. [...]`, etc.
@@ -59,19 +59,18 @@ pub fn parse_cedict(
 
                 // Assemble final order based on Cn vs Tw:
                 let has_tw_pr = !tw_alts.is_empty();
-                if has_tw_pr {
-                    if matches!(pinyin_std, PinyinStd::Tw) {
+                if has_tw_pr
+                    && matches!(pinyin_std, PinyinStd::Tw) {
                         let tw_joined = tw_alts.join(" · ");
                         combined = format!("{tw_joined} · {combined}");
                     }
-                }
 
                 if debug && trad == "垃圾" {
-                    eprintln!("DEBUG 垃圾: std={:?}, combined={:?}", pinyin_std, combined);
+                    eprintln!("DEBUG 垃圾: std={pinyin_std:?}, combined={combined:?}");
                 }
 
                 if debug && simp == "和" {
-                    eprintln!("DEBUG 和: std={:?}, combined={:?}", pinyin_std, combined);
+                    eprintln!("DEBUG 和: std={pinyin_std:?}, combined={combined:?}");
                 }
 
                 // add multiple pinyin readings
@@ -100,7 +99,6 @@ pub fn parse_cedict(
                     }
                 }
             }
-        }
         return true;
     }
 

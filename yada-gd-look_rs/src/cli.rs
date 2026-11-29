@@ -13,7 +13,6 @@ pub enum PinyinStd {
     name = "yada-gd-look_rs",
     about = "Ultra-fast Mandarin & Double-Array Trie lookup"
 )]
-
 pub struct Cli {
      /// For debugging
     #[arg(long)]
@@ -33,36 +32,56 @@ pub struct Cli {
     pub ocr: OcrArgs,
 }
 
+
 #[derive(Args, Debug)]
 pub struct FormatArgs {
-    /// Remove spacing
-    #[arg(long)]
-    pub no_space: bool,
+    #[command(flatten)]
+    pub layout: LayoutArgs,
+
+    #[command(flatten)]
+    pub segment: SegmentArgs,
+
+    #[command(flatten)]
+    pub pinyin: PinyinArgs,
 
     /// Optional Traditional Chinese conversion mode (default: none)
     #[arg(long)]
     pub conv: Option<String>,
+}
 
-    /// Split into single characters for Classical Chinese
+
+#[derive(Args, Debug)]
+pub struct LayoutArgs {
+    /// Remove spacing
     #[arg(long)]
-    pub mono: bool,
+    pub no_space: bool,
 
+    /// Start in vertical reading mode by default
+    #[arg(short, long)]
+    pub vertical: bool,
+}
+
+#[derive(Args, Debug)]
+pub struct PinyinArgs {
     /// Show tone-marked Pinyin above Chinese words using <ruby> tags
     #[arg(long)]
     pub pinyin: bool,
 
-    /// Choose a regional pronunciation standard (pinyin_tw.bin must be built)
+    /// Choose a regional pronunciation standard (`pinyin_tw.bin` must be built)
     #[arg(long, value_enum, default_value_t = PinyinStd::Cn)]
     pub pinyin_std: PinyinStd,
+}
 
+#[derive(Args, Debug)]
+pub struct SegmentArgs {
+    /// Split into single characters for Classical Chinese
+    #[arg(long)]
+    pub mono: bool,
 
     /// Enabled (`true`) by default. Passing `--no-cjk` sets it to `false` meaning subwords will also split latin characters
     #[arg(long = "no-cjk", action = clap::ArgAction::SetFalse)]
     pub cjk_compound: bool,
 
-    /// Start in vertical reading mode by default
-    #[arg(short, long)]
-    pub vertical: bool,
 
     /// Emit all overlapping dictionary subwords inside compounds
     #[arg(long)]
@@ -72,11 +91,11 @@ pub struct FormatArgs {
 
 #[derive(Args, Debug)]
 pub struct LookupArgs {
-    /// Target word (%GDWORD% in GoldenDict)
+    /// Target word (%GDWORD% in `GoldenDict`)
     #[arg(short, long)]
     pub word: Option<String>,
 
-    /// Full sentence context (%GDSEARCH% in GoldenDict)
+    /// Full sentence context (%GDSEARCH% in `GoldenDict`)
     #[arg(short, long)]
     pub sentence: Option<String>,
 }

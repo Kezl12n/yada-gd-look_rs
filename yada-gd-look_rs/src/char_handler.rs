@@ -16,21 +16,21 @@ pub fn handle_unmatched(
             .chars()
             // iterate only alphanumeric characters
             .take_while(|c| c.is_ascii_alphanumeric() || *c == '-')
-            .map(|c| c.len_utf8())
+            .map(char::len_utf8)
             .sum();
 
         let ascii_word = &remains[..ascii_len];
         if debug {
-            eprintln!("[ASCII], '{}'", ascii_word);
+            eprintln!("[ASCII], '{ascii_word}'");
         }
 
-        let html = format!(r#"<a href="gdlookup:{0}">{0}</a> "#, ascii_word);
+        let html = format!(r#"<a href="gdlookup:{ascii_word}">{ascii_word}</a> "#);
         // return
         (ascii_len, html)
     }
     // Bring all emojis! (starting with the cyclone)
     else if (first_char as u32) >= 0x1F300 {
-        let html = format!(r#"<a href="gdlookup:{0}">{0}</a> "#, first_char);
+        let html = format!(r#"<a href="gdlookup:{first_char}">{first_char}</a> "#);
         (first_char.len_utf8(), html)
     }
     // Bring the question/exclamation marks in!
@@ -40,11 +40,11 @@ pub fn handle_unmatched(
             _ => first_char.to_string(),
         };
 
-        let html = format!(r#"<a href="gdlookup:{}">{}</a>"#, encoded, first_char);
+        let html = format!(r#"<a href="gdlookup:{encoded}">{first_char}</a>"#);
         (first_char.len_utf8(), html)
     } else {
         if debug {
-            eprintln!("[CHAR], '{}'", first_char);
+            eprintln!("[CHAR], '{first_char}'");
         }
 
         let len = first_char.len_utf8();
