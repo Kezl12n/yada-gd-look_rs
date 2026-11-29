@@ -223,7 +223,7 @@ fn main() -> anyhow::Result<()> {
     let all_files = if cli.dict.profile == "default" {
         (
             collect_files(&[&dicts_dir, std_dir]),
-            collect_files(&[&dicts_dir, &profile_dir]),
+            collect_files(&[&profile_dir]),
         )
     } else {
         // custom profile only
@@ -232,7 +232,7 @@ fn main() -> anyhow::Result<()> {
         (files.clone(), files)
     };
 
-    if cli.dict.build        || needs_rebuild(
+    if cli.dict.build || needs_rebuild(
             &[&da_path, &py_path],
             all_files.0.iter().chain(&all_files.1),
         )
@@ -243,7 +243,10 @@ fn main() -> anyhow::Result<()> {
         fs::create_dir_all(&tw_dir).ok();
 
         // Collect dict files (including profile_dir!) and add to files_to_read
-        files_to_read.extend(all_files.1.iter().cloned());
+        files_to_read.extend(all_files.0.iter().chain(&all_files.1).cloned());
+	files_to_read.sort();
+	files_to_read.dedup();
+	
         if cli.debug {
             eprintln!("Found {} files: {:?}", files_to_read.len(), all_files);
         }
@@ -262,6 +265,7 @@ fn main() -> anyhow::Result<()> {
         }
 
         // Iterate over all collected dictionary files (words.txt, --input, and dicts/*)
+	
         for path in &files_to_read {
             // StarDict (.idx) support
             if path.extension().is_some_and(|e| e == "idx") {
@@ -321,7 +325,8 @@ fn main() -> anyhow::Result<()> {
                                     }
                                 }
                             }
-                    }
+			}
+                    }  
                 }
 
                 for v in reading_map.values_mut() {
@@ -331,7 +336,8 @@ fn main() -> anyhow::Result<()> {
                         *v = parts.join(" · ");
                     }
                 }
-            }
+            
+
 
             if cli.debug {
                 eprintln!("Loaded: {}", path.file_name().unwrap_or_default().display());
@@ -351,7 +357,10 @@ fn main() -> anyhow::Result<()> {
             anyhow::bail!("No dictionary entries found in {all_files:?}");
         }
 
+	
         let da_bytes = DoubleArrayBuilder::build(&keyset).expect("Failed to build DAT");
+	
+
 
         let da_tmp = da_path.with_extension("da.tmp");
 
