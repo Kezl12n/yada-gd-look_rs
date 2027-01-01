@@ -188,7 +188,7 @@ yada-gd-look_rs -o /tmp/ocr.png
 
 ---
 
-## Screenshot use w/ examples
+## Screenshot Integration Examples
 
 ### Why bring your own screenshot tool?
 yada-gd-look_rs intentionally avoids bundling a heavy cross-platform screen-capture UI. Accepting a standard image file path keeps the binary minimal, avoids Wayland/X11/macOS/Windows permission headaches, and lets you plug OCR into whatever screenshot hotkey you already use.
