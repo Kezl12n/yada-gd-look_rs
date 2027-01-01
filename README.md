@@ -2,7 +2,12 @@
 
 A fast, zero-bloat Mandarin Chinese lookup engine for **GoldenDict-ng**, written in Rust.
 
+**Horizontal Lookup (Simplified → Traditional):**
 <img width="900" height="203" alt="demo" src="https://github.com/user-attachments/assets/2f2e1567-a670-4ed6-863c-e6414742a52e" />
+
+**Vertical Classical Lookup (Traditional → Simplified, `--mono`):**
+<img width="1280" height="1166" alt="vertical-showcase" src="https://github.com/user-attachments/assets/7bbbd4da-31f8-46e0-8512-9f51896b39f5" />
+
 
 ## Design Principles
 
@@ -99,7 +104,7 @@ During `--build`, `yada-gd-look_rs` extracts and normalizes pronunciations direc
 
 
 
-### 2. Debug Segmentation & Pinyin Output
+### Debug Segmentation & Pinyin Output
 
 Inspect how a sentence is segmented and mapped directly in your terminal:
 
