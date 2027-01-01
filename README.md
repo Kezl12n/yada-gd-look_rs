@@ -170,6 +170,8 @@ yada-gd-look_rs --word "%GDWORD%" --sentence "%GDSEARCH%"
 
 ## OCR Setup (Optional)
 
+<img width="1000" height="335" alt="ocr-showcase-small" src="https://github.com/user-attachments/assets/4330ba87-516c-4d9c-8544-c82f9f239bcf" />
+
 `yada-gd-look_rs` includes an optional pure-Rust PaddleOCR (`rusto-rs`) integration that extracts Simplified and Traditional Chinese text (both horizontal and vertical) from a screenshot and sends it directly to GoldenDict-ng without cluttering your clipboard.
 
 ### 1. Build with OCR Support
@@ -191,6 +193,12 @@ Pass a screenshot path directly to `-o` (or `--ocr`):
 yada-gd-look_rs -o /tmp/ocr.png
 ```
 
+> [!TIP]
+> **Performance & Layout Tuning:** Mixed horizontal/vertical layout reading is enabled by default.
+> * **Fastest for horizontal subtitles/UI:** Add `--no-layout-reading -m small` to skip orientation detection and cut inference latency.
+> * **Best for vertical or dense text:** Keep default layout detection with `-m medium` (or `-m small` for clean digital fonts).
+
+
 ---
 
 ## Screenshot Integration Examples
@@ -205,7 +213,7 @@ Bind a one-hotkey drag-to-OCR shortcut (this requires `grim` and `slurp`) in `~/
 ```kdl
 binds {
     // Screenshot region and send recognized Chinese text straight to GoldenDict-ng
-    Mod+O { spawn "sh" "-c" "grim -g \"\$(slurp)\" /tmp/ocr.png && yada-gd-look_rs -o /tmp/ocr.png"; }
+    Mod+O { spawn "sh" "-c" "grim -g "\$(slurp)\" /tmp/ocr.png && yada-gd-look_rs -m medium -o /tmp/ocr.png"; }
 }
 ```
 
