@@ -5,8 +5,8 @@ A fast, zero-bloat Mandarin Chinese lookup engine for **GoldenDict-ng**, written
 **Horizontal Lookup (Simplified → Traditional):**
 <img width="900" height="203" alt="demo" src="https://github.com/user-attachments/assets/2f2e1567-a670-4ed6-863c-e6414742a52e" />
 
-**Vertical Classical Lookup (Traditional → Simplified, `--mono`):**
-<img width="950" height="203" alt="vertical-showcase" src="https://github.com/user-attachments/assets/7bbbd4da-31f8-46e0-8512-9f51896b39f5" />
+**Vertical Classical Lookup (Traditional → Simplified, `--mono`, & `「」` → `“”` punctuation localization):**
+<img height="203" alt="vertical-showcase" src="https://github.com/user-attachments/assets/7bbbd4da-31f8-46e0-8512-9f51896b39f5" />
 
 
 ## Design Principles
