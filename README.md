@@ -171,9 +171,6 @@ yada-gd-look_rs --word "%GDWORD%" --sentence "%GDSEARCH%"
 ## OCR Setup (Optional)
 
 <img width="1000" height="335" alt="ocr-showcase-small" src="https://github.com/user-attachments/assets/4330ba87-516c-4d9c-8544-c82f9f239bcf" />
-*OCR demo frame sourced from [PTS Taiwan — 有話好說](https://www.youtube.com/watch?v=TA1QcJHN7fU).*
-
-
 
 `yada-gd-look_rs` includes an optional pure-Rust PaddleOCR (`rusto-rs`) integration that extracts Simplified and Traditional Chinese text (both horizontal and vertical) from a screenshot and sends it directly to GoldenDict-ng without cluttering your clipboard.
 
@@ -245,3 +242,5 @@ screencapture -i /tmp/ocr.png && yada-gd-look_rs -o /tmp/ocr.png
 Special thanks to the developers for their awesome work on:
 * **[`gd-marisa`](https://github.com/Ajatt-Tools/gd-tools#gd-marisa) (Functionality & Architecture):** For causing inspiration behind the sentence segmentation and headword lookup functionality.
 * **[`gd-mandarin`](https://github.com/Ajatt-Tools/gd-tools#gd-mandarin) (Design & Layout):** For the design and layout used as a beginning model.
+* **Demo Samples:** [PTS Taiwan (公共電視 - 有話好說)](https://www.youtube.com/watch?v=TA1QcJHN7fU), [Chinese Text Project (ctext.org)](https://ctext.org) & [Chinese Wikipedia](https://zh.wikipedia.org/) 
+
