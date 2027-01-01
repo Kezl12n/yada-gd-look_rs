@@ -40,7 +40,7 @@ cargo build --release
 > **Nix / Flake Tip:** There are optional features included in the flake's default e.g. `buildFeatures = [ "ocr" ];`. If you want a base build **without** optional dependencies, override it in your flake:
 > ```nix
 > # Minimal build (no features)
-> yada-gd-look_rs.override { features = [ ]; }
+> yada-gd-look_rs.override { features = []; }
 >
 > # Select specific features
 > yada-gd-look_rs.override { features = [ "ocr" "other-feature" ]; }
@@ -60,14 +60,14 @@ By default, dictionaries and compiled caches are stored under `~/.local/share/ya
 
 
 ### Build Headword dictionary (`dict.da`) & Pinyin `.bin` Files 
-1. - **Default / Mainland CN (`dicts/cn/`):** Drop your source dictionary files (`.u8`, `.dict.yaml`, `.tsv`, `.txt`, `.idx`) into `~/.local/share/yada-gd-look/dicts/cn/` (or directly into `dicts/` for shared files) and run:
+1.  **Default / Mainland CN (`dicts/cn/`):** Drop your source dictionary files (`.u8`, `.dict.yaml`, `.tsv`, `.txt`, `.idx`) into `~/.local/share/yada-gd-look/dicts/cn/` (or directly into `dicts/` for shared files) and run:
   ```bash
   yada-gd-look_rs --build
   ```
-- **Taiwan TW (`dicts/tw/`):** Place TW-specific sources into `~/.local/share/yada-gd-look/dicts/tw/` and build with:
-  ```bash
-  yada-gd-look_rs --build --pinyin-std tw
-  ```
+   - **Taiwan TW (`dicts/tw/`):** Place TW-specific sources into `~/.local/share/yada-gd-look/dicts/tw/` and build with:
+      ```bash
+      yada-gd-look_rs --build --pinyin-std tw
+      ```
 
 2. **Universal Shared (`dicts/` directory):** Drop shared source files (`.u8`, `.dict.yaml`, `.tsv`, `.txt`, `.idx`) directly into `dicts/` (loaded across all profiles and Pinyin standards), or place specialized files into `dicts/cn/`, `dicts/tw/`, or `dicts/<profile>/`
    ```bash
@@ -206,14 +206,16 @@ yada-gd-look_rs -o /tmp/ocr.png
 ### Why bring your own screenshot tool?
 yada-gd-look_rs intentionally avoids bundling a heavy cross-platform screen-capture UI. Accepting a standard image file path keeps the binary minimal, avoids Wayland/X11/macOS/Windows permission headaches, and lets you plug OCR into whatever screenshot hotkey you already use.
 
-#### Linux (Niri / Wayland) 
+### Linux 
+
+#### Niri (Wayland) 
 
 Bind a one-hotkey drag-to-OCR shortcut (this requires `grim` and `slurp`) in `~/.config/niri/config.kdl`:
 
 ```kdl
 binds {
     // Screenshot region and send recognized Chinese text straight to GoldenDict-ng
-    Mod+O { spawn "sh" "-c" "grim -g "\$(slurp)\" /tmp/ocr.png && yada-gd-look_rs -m medium -o /tmp/ocr.png"; }
+    Mod+O { spawn "sh" "-c" "grim -g \"$(slurp)\" /tmp/ocr.png && yada-gd-look_rs -m medium -o /tmp/ocr.png"; }
 }
 ```
 
@@ -225,13 +227,13 @@ Bind a custom global shortcut to capture a region to a temp file and run OCR:
 flameshot gui -r > /tmp/ocr.png && yada-gd-look_rs -o /tmp/ocr.png
 ```
 
-#### macOS
+### MacOS
 
 ```bash
 screencapture -i /tmp/ocr.png && yada-gd-look_rs -o /tmp/ocr.png
 ```
 
-#### Windows (ShareX)
+### Windows (ShareX)
 
 1. Open **ShareX** → **Task settings** → **After capture tasks** and enable **Save image to file** and **Run external program**.
 2. Point the external program to `yada-gd-look_rs.exe` with arguments `-o "$img"`.
