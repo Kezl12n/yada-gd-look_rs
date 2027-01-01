@@ -54,7 +54,7 @@ By default, dictionaries and compiled caches are stored under `~/.local/share/ya
 ```
 
 
-### 1. Build Headword dictionary (`dict.da`) & Pinyin `.bin` Files 
+### Build Headword dictionary (`dict.da`) & Pinyin `.bin` Files 
 1. - **Default / Mainland CN (`dicts/cn/`):** Drop your source dictionary files (`.u8`, `.dict.yaml`, `.tsv`, `.txt`, `.idx`) into `~/.local/share/yada-gd-look/dicts/cn/` (or directly into `dicts/` for shared files) and run:
   ```bash
   yada-gd-look_rs --build
@@ -95,16 +95,20 @@ yada-gd-look_rs --profile classical "之乎者也"
 During `--build`, `yada-gd-look_rs` extracts and normalizes pronunciations directly from your supported dictionaries:
 
 * **Supported Dictionary Pinyin:** Automatically parses and normalizes entries that already contain **tone-marked Pinyin** (e.g., `hé`, `lā jī`) or **numbered Pinyin** (e.g., `he2`, `la1 ji1`), preserving multi-pronunciation ordering and regional (`cn` vs `tw`) variants.
-* **`pinyin-converter`  Fallback:** If a dictionary entry has no Pinyin column or uses an unsupported phonetic format (such as Zhuyin/Bopomofo) `yada-gd-look_rs` automatically falls back to **`pinyin-converter`** to generate tone-marked Pinyin from the Chinese characters so every headword still gets pronunciation coverage. (Although it's slower than the former.)
+* **`pinyin-converter`  Fallback:** If a dictionary entry has no Pinyin column or uses an unsupported phonetic format (such as Zhuyin/Bopomofo), `yada-gd-look_rs` automatically falls back to **`pinyin-converter`** to generate tone-marked Pinyin from the Chinese characters so every headword still gets pronunciation coverage. (Although it's slower than the former.)
 
 
 
 ### 2. Debug Segmentation & Pinyin Output
 
-Inspect how a sentence is segmented and mapped in your terminal:
+Inspect how a sentence is segmented and mapped directly in your terminal:
 
 ```bash
+# Debug word & sentence context segmentation
 yada-gd-look_rs --debug --word "和" --sentence "垃圾和"
+
+# Build and debug segmentation directly
+yada-gd-look_rs --build --debug "垃圾和"
 ```
 
 ---
@@ -121,11 +125,6 @@ yada-gd-look_rs --build --pinyin-std cn
 yada-gd-look_rs --build --cedict --pinyin-std tw
 ```
 
-### Debug Mode
-Inspect segmentation and pronunciation ordering directly in your terminal:
-```bash
-yada-gd-look_rs --build --debug "垃圾和"
-```
 
 ---
 
@@ -160,7 +159,6 @@ yada-gd-look_rs --word "%GDWORD%" --sentence "%GDSEARCH%"
 | `--debug` | Print debug segmentation and pronunciation details |
 | `-o, --ocr <IMAGE>` | Trigger scan *(requires `--features ocr`)* |
 | `--model <TIER>` | PP-OCRv6 model tier: `medium`, `small` or `tiny` (default: `medium`) |
-| `--debug` | Print debug segmentation and pronunciation details |
 | `-v, --vertical` | Ensure vertical reading is always enabled |
 | `-P, --profile <NAME>` | Dictionary profile name (`dicts/<profile>/` -> `<profile>.da`, default: `default`) |
 
@@ -190,7 +188,7 @@ yada-gd-look_rs -o /tmp/ocr.png
 
 ---
 
-## Screenshot use /w examples
+## Screenshot use w/ examples
 
 ### Why bring your own screenshot tool?
 yada-gd-look_rs intentionally avoids bundling a heavy cross-platform screen-capture UI. Accepting a standard image file path keeps the binary minimal, avoids Wayland/X11/macOS/Windows permission headaches, and lets you plug OCR into whatever screenshot hotkey you already use.
